@@ -1,0 +1,403 @@
+@import '@fontsource/bodoni-moda/latin-400.css';
+@import '@fontsource/bodoni-moda/latin-400-italic.css';
+@import '@fontsource/bodoni-moda/latin-500.css';
+@import '@fontsource/outfit/latin-300.css';
+@import '@fontsource/outfit/latin-400.css';
+@import '@fontsource/outfit/latin-500.css';
+@import 'tailwindcss';
+
+/* Midnight theme (default): black deepening into midnight blue-black, with
+   gold foil details. Every colour on the site comes from these tokens. */
+@theme static {
+  --color-ink: #05060a; /* page background */
+  --color-ink-soft: #0c1020; /* raised surfaces: midnight */
+  --color-ink-line: #232941; /* borders */
+  --color-fg: #ffffff; /* text */
+  --color-mist: #b3b6c4; /* quiet text */
+  --color-gold: #e3c98f;
+  --color-gold-soft: #a88f5e;
+  /* Gold foil used on headline accents and prices. */
+  --foil-dark: #b08a45;
+  --foil-mid: #e6c987;
+  --foil-light: #fff3cf;
+  --color-glow: #f6e7a8; /* light yellow glow behind the product */
+  --color-cherry: #8b0a1e;
+  --color-cherry-bright: #b3122b;
+  --color-cherry-deep: #4a0510;
+  --color-danger: #ff8a9b;
+  --font-serif: 'Bodoni Moda', 'Didot', 'Bodoni MT', Georgia, serif;
+  --font-sans: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+/* Light theme: the same tokens, re-valued. */
+html[data-theme='light'] {
+  color-scheme: light;
+  --color-ink: #edeae2;
+  --color-ink-soft: #fcfaf5;
+  --color-ink-line: #dcd2be;
+  --color-fg: #1b1714;
+  --color-mist: #6b635a;
+  --color-gold: #866524;
+  --color-gold-soft: #a8884a;
+  --foil-dark: #6f5117;
+  --foil-mid: #a97f2c;
+  --foil-light: #d2a94e;
+  --color-glow: #ffe08a;
+  --color-danger: #b3122b;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-ink);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    font-weight: 300;
+    line-height: 1.35;
+    -webkit-font-smoothing: antialiased;
+    scrollbar-color: var(--color-gold-soft) var(--color-ink);
+  }
+  html[data-theme='light'] {
+    font-weight: 400;
+  }
+  /* Shown directly only when WebGL is unavailable; otherwise the canvas
+     paints the same black-to-midnight gradient. */
+  html:not([data-theme='light']) body {
+    background: linear-gradient(180deg, #020203 0%, #05060a 35%, #0b1126 100%) fixed;
+  }
+  html.is-locked,
+  html.is-locked body {
+    overflow: hidden;
+  }
+  body {
+    min-height: 100svh;
+    overflow-x: clip;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  ::selection {
+    background: var(--color-cherry);
+    color: #fff;
+  }
+  :focus-visible {
+    outline: 1px solid var(--color-gold);
+    outline-offset: 3px;
+  }
+  select option {
+    background: var(--color-ink-soft);
+    color: var(--color-fg);
+  }
+}
+
+/* Theme switch: the new theme is revealed in a circle from the toggle button
+   (the animation itself is started from src/lib/theme.js). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes foil {
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes float {
+  50% {
+    transform: translateY(-10px);
+  }
+}
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@layer components {
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.9rem;
+    font-size: 0.7rem;
+    font-weight: 400;
+    letter-spacing: 0.34em;
+    text-transform: uppercase;
+    color: var(--color-gold);
+  }
+  /* A fine gold rule leads into every section label. */
+  .eyebrow::before {
+    content: '';
+    width: 1.75rem;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--color-gold));
+  }
+  /* Gold foil lettering with a slow travelling sheen. */
+  .text-foil {
+    background: linear-gradient(
+      100deg,
+      var(--foil-dark) 0%,
+      var(--foil-mid) 22%,
+      var(--foil-light) 40%,
+      var(--foil-mid) 58%,
+      var(--foil-dark) 80%,
+      var(--foil-mid) 100%
+    );
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: foil 9s linear infinite;
+  }
+  /* Very fine film grain over the whole page for a printed, tactile finish. */
+  .grain {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: 0.07;
+  }
+  /* Product cards: a solid surface (no blur) so long grids scroll smoothly. */
+  .card {
+    background: linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--color-ink-soft) 96%, transparent),
+      color-mix(in srgb, var(--color-ink) 92%, transparent)
+    );
+    border: 1px solid color-mix(in srgb, var(--color-gold) 16%, transparent);
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    padding: 0.95rem 2rem;
+    font-size: 0.72rem;
+    font-weight: 400;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    border-radius: 999px;
+    transition:
+      box-shadow 0.4s ease,
+      background-color 0.4s ease,
+      border-color 0.4s ease,
+      color 0.4s ease;
+    cursor: pointer;
+  }
+  .btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    position: relative;
+    overflow: hidden;
+    color: #fff;
+    background: linear-gradient(135deg, var(--color-cherry-bright), var(--color-cherry) 55%, var(--color-cherry-deep));
+    box-shadow:
+      0 0 0 1px rgb(217 192 143 / 0.22) inset,
+      0 10px 30px -14px rgb(139 10 30 / 0.7);
+  }
+  /* A band of light sweeps across the button on hover. */
+  .btn-primary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 35%, rgb(255 240 190 / 0.45) 50%, transparent 65%);
+    background-size: 200% 100%;
+    background-position: 100% 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .btn-primary:hover:not(:disabled)::after {
+    opacity: 1;
+    animation: shimmer 0.9s ease forwards;
+  }
+  .btn-primary:hover:not(:disabled) {
+    box-shadow:
+      0 0 0 1px rgb(217 192 143 / 0.5) inset,
+      0 16px 40px -12px rgb(139 10 30 / 0.8);
+  }
+  .btn-ghost {
+    color: var(--color-fg);
+    border: 1px solid color-mix(in srgb, var(--color-gold) 45%, transparent);
+    background: color-mix(in srgb, var(--color-ink) 40%, transparent);
+    backdrop-filter: blur(6px);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    border-color: var(--color-gold);
+    color: var(--color-gold);
+  }
+  .field {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    font-size: 0.95rem;
+    color: var(--color-fg);
+    background: color-mix(in srgb, var(--color-fg) 4%, transparent);
+    border: 1px solid var(--color-ink-line);
+    border-radius: 0.5rem;
+    transition:
+      border-color 0.3s ease,
+      background-color 0.3s ease;
+  }
+  .field::placeholder {
+    color: color-mix(in srgb, var(--color-mist) 60%, transparent);
+  }
+  .field:hover {
+    border-color: color-mix(in srgb, var(--color-gold) 45%, transparent);
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--color-gold);
+    background: color-mix(in srgb, var(--color-fg) 6%, transparent);
+  }
+  .field[aria-invalid='true'] {
+    border-color: var(--color-cherry-bright);
+  }
+  .hairline {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-gold) 55%, transparent), transparent);
+  }
+  /* Frosted glass: lets the ring and glow show softly through surfaces. */
+  .glass,
+  .panel {
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--color-ink-soft) 62%, transparent),
+      color-mix(in srgb, var(--color-ink-soft) 40%, transparent)
+    );
+    border: 1px solid color-mix(in srgb, var(--color-gold) 18%, transparent);
+    box-shadow:
+      0 1px 0 0 color-mix(in srgb, var(--color-gold) 22%, transparent) inset,
+      0 24px 60px -32px rgb(0 0 0 / 0.7);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    backdrop-filter: blur(18px) saturate(150%);
+  }
+  .float {
+    animation: float 6s ease-in-out infinite;
+  }
+  .float-late {
+    animation-delay: -3s;
+  }
+  .rise {
+    animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  /* Product cards lean toward the pointer and catch a soft yellow highlight.
+     --rx / --ry / --mx / --my are set from Shop.jsx. */
+  .tilt {
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--lift, 0px));
+    transition:
+      transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+      border-color 0.4s ease,
+      box-shadow 0.4s ease;
+    will-change: transform;
+  }
+  .tilt::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      420px circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in srgb, var(--color-glow) 30%, transparent),
+      transparent 60%
+    );
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+  }
+  @media (hover: hover) {
+    .tilt:hover {
+      --lift: -6px;
+      border-color: color-mix(in srgb, var(--color-gold) 55%, transparent);
+      box-shadow: 0 28px 70px -30px color-mix(in srgb, var(--color-glow) 75%, transparent);
+    }
+    .tilt:hover::after {
+      opacity: 1;
+    }
+  }
+
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee 38s linear infinite;
+  }
+  .marquee-track.reverse {
+    animation-direction: reverse;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .marquee-track {
+    animation: none;
+  }
+}
+
+/* Phones and touch devices: live blur over the moving 3D canvas has to be
+   recomputed on every frame and is the most expensive thing a phone GPU does
+   here. Glass surfaces become near-solid instead, and the film grain is
+   dropped, so scrolling stays smooth. Not inside a layer, so it wins over the
+   utility classes. */
+@media (max-width: 767px), (pointer: coarse) {
+  *,
+  *::before,
+  *::after {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .glass,
+  .panel {
+    background: color-mix(in srgb, var(--color-ink-soft) 88%, transparent);
+    box-shadow: none;
+  }
+  header.backdrop-blur-xl {
+    background-color: color-mix(in srgb, var(--color-ink) 92%, transparent);
+  }
+  .grain {
+    display: none;
+  }
+  .float {
+    animation: none;
+  }
+}
